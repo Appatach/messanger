@@ -1,0 +1,27 @@
+@use 'variables' as *;
+
+@mixin btn($bg, $text, $hover-bg) {
+    padding: 10px 20px;
+}
+
+@mixin form-group {
+    margin-bottom: 10px;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+
+    label {
+        margin: 10px;
+        white-space: nowrap;
+    }
+
+    input {
+        border-radius: 15px;
+        border: none;
+        height: 20px;
+        padding: 10px 15px;
+        width: 100%;
+    }
+}

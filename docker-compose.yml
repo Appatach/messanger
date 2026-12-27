@@ -1,0 +1,63 @@
+services:
+  php:
+    build:
+      context: ./docker/php
+      args:
+        USER_ID: ${USER_ID:-1000}
+        GROUP_ID: ${GROUP_ID:-1000}
+    container_name: store-php
+    volumes:
+      - ./backend:/var/www
+      - uploads:/var/www/var/uploads
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: "postgresql://app:secret@database:5432/store?serverVersion=16&charset=utf8"
+      MAILER_DSN: "smtp://mailpit:1025"
+    depends_on:
+      - database
+    networks:
+      - store
+      
+  nginx:
+    image: nginx:stable-alpine
+    container_name: store-nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./backend:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - store
+
+  database:
+    image: postgres:16-alpine
+    container_name: store-db
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: store
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - store
+      
+  mailpit:
+    image: axllent/mailpit
+    container_name: store-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - store
+
+volumes:
+  db-data:
+  uploads:
+  
+networks:
+  store:
+    driver: bridge

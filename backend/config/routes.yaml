@@ -1,0 +1,6 @@
+api_login_check:
+    path: /api/auth/login
+    methods: ['POST']
+
+controllers:
+    resource: routing.controllers
